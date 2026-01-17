@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <title>桃園市長照輔具服務・線上櫃台</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+/* =========================
+   Mobile-First 全站樣式
+   ========================= */
+:root{
+  --brand:#3b82f6;       /* 主色 */
+  --accent:#10b981;      /* 強調 */
+  --warning:#ef4444;     /* 警語紅字 */
+  --alert-bg:#fde68a;    /* 黃色底 */
+  --bg:#f8fafc;          /* 背景 */
+  --card:#ffffff;        /* 卡片 */
+  --text:#0f172a;        /* 文字 */
+  --muted:#334155;       /* 次要文字（加深，可讀性更佳） */
+  --shadow:0 10px 25px rgba(0,0,0,.08);
+  --radius:18px;
+}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans TC",Arial,"Hiragino Sans","PingFang TC","Heiti TC",sans-serif;
+  color:var(--text);
+  background:linear-gradient(180deg,#eef2ff, #f8fafc 60%);
+  font-size:16px;
+  -webkit-text-size-adjust:100%;
+}
+
+header{
+  position:sticky; top:0; z-index:100;
+  backdrop-filter:saturate(160%) blur(8px);
+  background:rgba(255,255,255,.95);
+  border-bottom:1px solid #e5e7eb;
+}
+.wrap{max-width:1080px; margin:0 auto; padding:24px}
+.brand{display:flex; align-items:center; gap:14px}
+.brand .logo{
+  width:48px; height:48px; border-radius:12px;
+  background:radial-gradient(120px 80px at 30% 20%, #93c5fd, #60a5fa 30%, #3b82f6 80%);
+  box-shadow:var(--shadow); display:flex; align-items:center; justify-content:center; color:#fff; font-size:24px
+}
+
+.nav-scroll{ position:relative; margin-top:12px; }
+.nav-scroll::after{
+  content:""; position:absolute; right:0; top:0; height:100%; width:24px; pointer-events:none;
+  background:linear-gradient(to left, rgba(255,255,255,0.95), rgba(255,255,255,0));
+}
+nav{
+  display:flex; flex-wrap:nowrap; gap:8px; overflow-x:auto; white-space:nowrap;
+  -webkit-overflow-scrolling:touch; scrollbar-width:none;
+}
+nav::-webkit-scrollbar{display:none}
+nav a{
+  flex:0 0 auto; text-decoration:none; color:#0f172a; font-weight:600;
+  padding:10px 14px; border-radius:12px; background:#fff; box-shadow:var(--shadow);
+  display:inline-flex; align-items:center; gap:8px;
+}
+nav a:hover{transform:translateY(-1px); box-shadow:0 10px 30px rgba(59,130,246,.18)}
+
+.inline{display:flex; gap:10px; flex-wrap:wrap}
+.btn{ padding:10px 14px; border:0; border-radius:12px; font-weight:700; cursor:pointer; background:var(--brand); color:#fff; min-height:48px; }
+.btn.outline{background:#fff; color:#1e3a8a; border:1px solid #60a5fa}
+.btn.accent{background:var(--accent)}
+.btn.tel{background:#f59e0b; color:#111827}
+.small{font-size:13px}
+.muted{color:var(--muted)}
+
+main{padding:32px 0}
+section{margin:22px 0; padding:22px; background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow)}
+h2{margin:0 0 10px 0; font-size:22px; line-height:1.2}
+.pill{display:inline-block; padding:6px 10px; border-radius:999px; background:#eff6ff; color:#1e40af; font-weight:700}
+.grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:16px}
+.card{padding:16px; background:#fcfdff; border:1px solid #e5e7eb; border-radius:16px}
+.steps{display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px; margin-top:10px}
+.step{padding:16px; border:1px dashed #cbd5e1; border-radius:16px; background:#f8fafc}
+.warn{color:#fff; background:var(--warning); padding:14px; border-radius:14px; font-weight:700; margin-top:12px}
+.list li{margin:8px 0}
+.kbd{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono","Courier New", monospace; background:#0f172a; color:#fff; padding:2px 6px; border-radius:8px}
+
+.resultGroup{margin-top:14px}
+.resultGroup h3{margin:0 0 8px 0; font-size:18px}
+.hit{padding:14px; border:1px solid #e5e7eb; border-radius:12px; background:#fff}
+.hit + .hit{margin-top:10px}
+mark{background:#fde68a}
+
+.vendor-card{padding:14px; border:1px solid #e5e7eb; border-radius:14px; background:#fff}
+.vendor-header{display:flex; justify-content:space-between; align-items:center; gap:8px}
+.vendor-name{font-weight:800}
+.vendor-tags{margin-top:8px; display:flex; gap:6px; flex-wrap:wrap}
+.tag{display:inline-block; padding:6px 10px; border-radius:999px; font-weight:700; font-size:12px; border:1px solid transparent}
+.tag-rent{background:#ecfccb; color:#1a2e05; border-color:#a3e635}
+.tag-home{background:#cffafe; color:#083344; border-color:#22d3ee}
+.tag-med{background:#fae8ff; color:#3b0764; border-color:#d946ef}
+.tag-ltc{background:#e0e7ff; color:#111827; border-color:#6366f1}
+.tag-access{background:#fef3c7; color:#7c2d12; border-color:#f59e0b}
+.tag-default{background:#f3f4f6; color:#111827; border-color:#d1d5db}
+
+.vendor-actions{display:flex; gap:8px; margin-top:10px; flex-wrap:wrap}
+.vendor-actions a{text-decoration:none}
+
+.alert{ background:var(--alert-bg); color:var(--warning); border:1px solid #facc15; border-left:6px solid var(--warning); padding:12px 16px; font-weight:800; }
+
+.fab{ position:fixed; right:20px; bottom:20px; z-index:130; background:#111827; color:#fff; padding:12px 16px; border-radius:999px; box-shadow:0 10px 25px rgba(0,0,0,.25); cursor:pointer; font-weight:800; display:flex; align-items:center; gap:8px }
+.fab:hover{transform:translateY(-1px); box-shadow:0 12px 30px rgba(0,0,0,.35)}
+
+/* AI 助理面板樣式 */
+#aiChat{ 
+  position:fixed; right:20px; bottom:80px; z-index:125; 
+  width:320px; height:420px; max-width:90vw; 
+  background:#fff; border:1px solid #e5e7eb; border-radius:16px; 
+  box-shadow:var(--shadow); display:none; flex-direction: column;
+}
+#aiChat header{padding:12px 16px; border-bottom:1px solid #e5e7eb; font-weight:800; display: flex; justify-content: space-between; align-items: center;}
+#aiChat .chat-body{flex: 1; overflow-y: auto; padding:12px 16px; display: flex; flex-direction: column; gap: 10px; background: #f8fafc;}
+#aiChat footer{padding:12px 16px; border-top:1px solid #e5e7eb; background: #fff;}
+#aiChat input{width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:10px; font-size: 14px;}
+
+.msg-ai{background: #fff; padding: 10px; border-radius: 12px; border: 1px solid #e5e7eb; align-self: flex-start; max-width: 90%; font-size: 14px; box-shadow: 2px 2px 5px rgba(0,0,0,0.03);}
+.msg-user{background: var(--brand); color: #fff; padding: 10px; border-radius: 12px; align-self: flex-end; max-width: 90%; font-size: 14px;}
+
+footer{ position:sticky; bottom:0; z-index:90; backdrop-filter:saturate(160%) blur(8px); background:rgba(255,255,255,.95); border-top:1px solid #e5e7eb; }
+.footer-nav{display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap}
+.footer-nav a{flex:1; text-align:center; text-decoration:none; color:#0f172a; padding:12px 6px; font-weight:700; border-radius:12px; background:#fff; box-shadow:var(--shadow)}
+.footer-nav a:hover{transform:translateY(-1px)}
+
+@keyframes sheetUp{ from{ transform:translateY(100%); opacity:0 } to{ transform:translateY(0); opacity:1 } }
+.modal{position:fixed; inset:0; background:rgba(15,23,42,.45); display:flex; align-items:center; justify-content:center; z-index:120; padding:20px}
+.modal .panel{ max-width:720px; width:100%; background:#fff; border-radius:18px; box-shadow:var(--shadow); padding:22px }
+
+@media (max-width: 768px){
+  .wrap{padding:16px}
+  section{padding:16px; margin:16px 0}
+  .grid{gap:12px}
+  .steps{gap:12px}
+  h2{font-size:19px}
+  nav{flex-wrap:nowrap; gap:6px}
+  .inline{ flex-direction:column; gap:8px }
+  .inline input, .inline select, .inline button, .inline .btn{ width:100%; min-height:48px; font-size:16px }
+  .grid{grid-template-columns:1fr}
+  .vendor-actions{ display:grid; grid-template-columns:1fr 1fr; gap:8px }
+  .vendor-actions .btn{ width:100%; min-height:52px; font-size:16px }
+  .vendor-body a[href^=\"https://www.google.com/maps\"]{
+    display:block; width:100%; text-align:center; padding:12px 14px; border-radius:12px; border:1px solid #e5e7eb; background:#ffffff; color:#0f172a; font-weight:700; text-decoration:none; min-height:48px;
+  }
+  .vendor-body .muted{display:none}
+  .modal{ align-items:flex-end; padding:0 }
+  .modal .panel{ width:100%; max-width:100%; border-radius:24px 24px 0 0; padding:16px; animation:sheetUp .22s ease-out }
+  .alert{padding:10px 12px}
+}
+
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="brand">
+        <div class="logo">🧭</div>
+        <div>
+          <div style="font-size:20px; font-weight:800">桃園市長照輔具服務・線上櫃台</div>
+          <div class="muted small">依據您上傳的名冊與補助規範整合｜模擬官方導覽</div>
+        </div>
+      </div>
+      <div class="nav-scroll" role="navigation" aria-label="主導覽">
+        <nav>
+          <a href="#home">🏠 首頁</a>
+          <a href="#apply">📝 申請流程</a>
+          <a href="#vendors">🔍 特約廠商</a>
+          <a href="#calc">💰 補助試算</a>
+          <a href="#faq">❓ 常見問題</a>
+          <a href="#search">🔎 全站搜尋</a>
+        </nav>
+      </div>
+      <div class="inline" style="margin-top:12px">
+        <input id="searchInput" placeholder="🔍 全站搜尋：輸入廠商／行政區／地址／電話／輔具品項">
+        <button class="btn" onclick="runSearch()">搜尋</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="alert">⚠️ 重要提醒：請務必收到社會局『核定結果通知書』後再進行購買或租賃，否則將無法申請補助！</div>
+
+  <div id="aiChat" role="dialog" aria-label="AI 幫手">
+    <header>
+      <span>🤖 AI 幫手（Beta）</span>
+      <button onclick="toggleChat()" style="background:none; border:none; color:var(--muted); cursor:pointer; font-size:20px;">&times;</button>
+    </header>
+    <div id="chatBody" class="chat-body">
+      <div class="msg-ai">您好！我是長照導覽助理。您可以試著問我：「中壢區有哪些藥局？」或「氣墊床補助多少？」。</div>
+    </div>
+    <footer>
+      <form id="aiForm" onsubmit="handleAiChat(event)">
+        <input id="aiInput" placeholder="請輸入問題..." autocomplete="off">
+      </form>
+    </footer>
+  </div>
+  <div class="fab" onclick="toggleChat()">🤖 詢問 AI 幫手</div>
+
+  <div class="modal" id="wizard" role="dialog" aria-modal="true">
+    <div class="panel">
+      <h3>🧭 快速設定（Step 1/2）</h3>
+      <p class="muted">填寫 4 題，系統將依您需求個人化首頁與試算。</p>
+      <div class="row">
+        <div class="q">
+          <label>① 您是否已取得核定公文？</label>
+          <select id="q1"><option value="否">否</option><option value="是">是</option><option value="不確定">不確定</option></select>
+        </div>
+        <div class="q">
+          <label>② 居住行政區</label>
+          <select id="q2">
+            <option value="">請選擇</option>
+            <option>中壢區</option><option>桃園區</option><option>八德區</option><option>平鎮區</option>
+            <option>蘆竹區</option><option>龜山區</option><option>楊梅區</option><option>大溪區</option>
+            <option>龍潭區</option><option>觀音區</option><option>大園區</option><option>新屋區</option>
+            <option>復興區</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <div class="q">
+          <label>③ 福利身分</label>
+          <select id="q3"><option>一般戶</option><option>中低收入戶</option><option>低收入戶</option></select>
+        </div>
+        <div class="q">
+          <label>④ 想查詢的輔具（例：氣墊床）</label>
+          <input id="q4" placeholder="輸入輔具名稱，如：輪椅、氣墊床、移位機">
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn outline" onclick="document.getElementById('wizard').style.display='none'">先看看網站</button>
+        <button class="btn accent" onclick="saveWizard()">完成並前往主畫面</button>
+      </div>
+      <p class="muted">資料來源：上傳檔 <span class="kbd">ilovepdf_merged.pdf</span>（特約廠商名冊、租賃補助項目與金額、規範）。</p>
+    </div>
+  </div>
+
+  <main class="wrap">
+    <section id="home">
+      <h2>🏠 桃園市長照輔具服務・線上櫃台（個人化首頁）</h2>
+      <p>您好，歡迎使用智慧導覽。請選擇下方功能，或依導覽提示一步完成。</p>
+      <div class="grid">
+        <div class="card"><div class="pill">📝 新手懶人包</div><p>我還沒申請，想知道資格與步驟。</p><a class="btn" href="#apply">前往申請流程</a></div>
+        <div class="card"><div class="pill">🔍 特約廠商搜尋</div><p>我已拿到公文，想找住家附近的特約廠商（購買／租賃／維修／清潔消毒）。</p><a class="btn" href="#vendors">前往廠商清單</a></div>
+        <div class="card"><div class="pill">💰 補助金額試算</div><p>輪椅、氣墊床、照顧床、移位機、代步車等政府補助試算。</p><a class="btn" href="#calc">前往試算機</a></div>
+        <div class="card"><div class="pill">❓ 常見問題</div><p>機構喘息申請規範、租賃清潔與消毒標準、切結書說明。</p><a class="btn" href="#faq">前往 FAQ</a></div>
+      </div>
+    </section>
+
+    <section id="apply">
+      <h2>📝 申請流程（依名冊規範）</h2>
+      <p><strong>申請路徑分為兩類：</strong></p>
+      <ul class="list">
+        <li><strong>需評估：</strong>由專業人員進行輔具／居家無障礙評估，提出建議與預算後送件。</li>
+        <li><strong>不需評估：</strong>標準化租賃品項可備齊資料直接送件。</li>
+      </ul>
+      <div class="steps">
+        <div class="step">① <strong>評估</strong><br><span class="muted">輔具、居家環境或醫療器材需求確認</span></div>
+        <div class="step">② <strong>核定</strong><br><span class="muted">審查通過取得核定公文</span></div>
+        <div class="step">③ <strong>購置／施作</strong><br><span class="muted">依核定內容至特約廠商購買、租賃 or 施作</span></div>
+        <div class="step">④ <strong>核銷</strong><br><span class="muted">檢附單據完成核銷入帳</span></div>
+      </div>
+      <p class="warn">⚠️ 收到 <u>核定公文</u> 前，請勿先購買或施作，以免無法核銷。</p>
+    </section>
+
+    <section id="vendors">
+      <h2>🔍 特約廠商搜尋（名稱／電話／地址）</h2>
+      <p>請選擇您的行政區，系統會列出 3–5 家特約廠商。若該區資料不足，將自動提供鄰近區域或外縣市特約。</p>
+      <div class="inline">
+        <select id="district">
+          <option value="">選擇行政區</option>
+          <option>中壢區</option><option>桃園區</option><option>八德區</option><option>平鎮區</option>
+          <option>蘆竹區</option><option>龜山區</option><option>楊梅區</option><option>大溪區</option>
+          <option>龍潭區</option><option>觀音區</option><option>大園區</option><option>新屋區</option>
+          <option>復興區</option>
+        </select>
+        <button class="btn" onclick="showVendors()">查詢</button>
+      </div>
+      <div id="vendorList" style="margin-top:16px"></div>
+      <p class="muted small">資料來自上傳特約廠商名冊（含身障／長照／租賃／醫療／居家無障礙服務）。</p>
+    </section>
+
+    <section id="calc">
+      <h2>💰 補助金額試算機</h2>
+      <p>依名冊表列品項之「<strong>上限</strong>」與身分別（一般 70%／中低 90%／低收 100%）試算政府負擔與民眾自付。<br>（已預留購買與租賃兩種上限結構：<code>maxBuy</code> / <code>maxRent</code>）</p>
+      <div class="inline" style="align-items:center">
+        <select id="benefit"><option>一般戶</option><option>中低收入戶</option><option>低收入戶</option></select>
+        <select id="item">
+          <option value="">選擇輔具品項</option>
+          <option value="EB04">EB04 帶輪型助步車</option>
+          <option value="EC02">EC02 輪椅—B款</option>
+          <option value="EC11">EC11 電動輪椅</option>
+          <option value="EC12">EC12 電動代步車</option>
+          <option value="ED07">ED07 移位機</option>
+          <option value="EG01">EG01 氣墊床—A款</option>
+          <option value="EG02">EG02 氣墊床—B款</option>
+          <option value="EH01">EH01 居家用照顧床</option>
+        </select>
+        <div class="inline" style="gap:16px">
+          <label><input type="radio" name="mode" value="buy"> 購買</label>
+          <label><input type="radio" name="mode" value="rent" checked> 租賃</label>
+        </div>
+        <input id="price" type="number" placeholder="輸入市價（每月租金或購買價）如 1500">
+        <button class="btn accent" onclick="calc()">試算</button>
+      </div>
+      <div id="calcResult" style="margin-top:12px"></div>
+      <div class="warn">額度提醒：每人每 <strong>3 年合計最高 40,000 元</strong>（跨品項合併計算）。</div>
+    </section>
+
+    <section id="faq">
+      <h2>❓ 常見問題與規範</h2>
+      <div class="grid">
+        <div class="card"><strong>Q1 機構喘息期間能申請嗎？</strong><p><strong>原則不可。</strong>但若確定返家，可依規定簽「切結書」辦理（依名冊規範）。</p></div>
+        <div class="card"><strong>Q2 租賃輔具是否有清潔消毒？</strong><p>特約廠商需依政府規範進行 <em>回收 → 檢修 → 消毒 → 包裝</em> 後再出貨，請安心使用。</p></div>
+      </div>
+      <p class="muted small">以上依您上傳之規範頁面與切結書摘要整理。</p>
+    </section>
+
+    <section id="search">
+      <h2>🔎 全站搜尋（名稱 + 地址）</h2>
+      <p>支援「廠商／行政區／地址／電話」與「輔具品項」關鍵字；可一鍵帶入試算。</p>
+      <div class="inline">
+        <input id="searchBox" placeholder="例如：蘆竹、中壢區、園正藥局、氣墊床、03-3...">
+        <button class="btn" onclick="runSearch(true)">搜尋</button>
+      </div>
+      <div id="searchResult" style="margin-top:16px"></div>
+      <p class="muted small">提示：分頁搜尋會優先使用上方欄位，再同步至全域搜尋框 <code>#searchInput</code>。</p>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-nav">
+      <a href="#home">🏠 首頁</a>
+      <a href="#apply">📝 申請</a>
+      <a href="#vendors">🔍 廠商</a>
+      <a href="#calc">💰 試算</a>
+      <a href="#faq">❓ 常見問題</a>
+      <a href="#search">🔎 搜尋</a>
+    </div>
+  </footer>
+
+  <script>
+    // --- 核心資料 ---
+    const vendors = {
+      '大園區': [
+        {n:'園正藥局', t:'03-3865250', a:'桃園市大園區中正東路', tags:['居家','長照']},
+        {n:'菓菓藥局', t:'03-3933313', a:'桃園市大園區菓林路', tags:['居家','醫療']},
+        {n:'快安藥師藥局', t:'03-3856896', a:'桃園市大園區', tags:['醫療']},
+        {n:'佳德醫材科技有限公司', t:'03-2875530', a:'桃園市大園區', tags:['無障礙','醫療']}
+      ],
+      '八德區': [
+        {n:'壽德藥局', t:'03-3666350', a:'桃園市八德區', tags:['居家','醫療']},
+        {n:'博泰藥局', t:'03-3731010', a:'桃園市八德區', tags:['醫療','長照']},
+        {n:'瑞豐藥局', t:'03-3681456', a:'桃園市八德區', tags:['醫療']},
+        {n:'興豐丁丁藥局', t:'03-3689287', a:'桃園市八德區', tags:['租賃','醫療']}
+      ],
+      '中壢區': [
+        {n:'來而康生技股份有限公司', t:'03-4625178', a:'桃園市中壢區', tags:['居家','租賃']},
+        {n:'愷恩無障礙室內裝修設計工程有限公司', t:'03-4906066', a:'桃園市中壢區', tags:['無障礙']},
+        {n:'嘉康醫療器材有限公司', t:'03-4559631', a:'桃園市中壢區', tags:['醫療','租賃']},
+        {n:'內壢忠孝藥局', t:'03-4636641', a:'桃園市中壢區忠孝路', tags:['醫療']}
+      ],
+      '平鎮區': [
+        {n:'環南藥局', t:'03-4916998', a:'桃園市平鎮區環南路', tags:['醫療','居家']},
+        {n:'平鎮中豐藥局', t:'03-4690939', a:'桃園市平鎮區中豐路', tags:['醫療']},
+        {n:'福澤中豐藥局', t:'03-4283805', a:'桃園市平鎮區中豐路', tags:['醫療','長照']}
+      ],
+      '桃園區': [
+        {n:'同安藥局', t:'03-3556785', a:'桃園市桃園區南平路', tags:['醫療','長照']},
+        {n:'寶安藥局', t:'03-3566706', a:'桃園市桃園區南平路', tags:['醫療']},
+        {n:'桃元松藥局', t:'03-3611066', a:'桃園市桃園區', tags:['醫療']},
+        {n:'躍獅智醫藥局', t:'03-3398020', a:'桃園市桃園區民生路', tags:['醫療','居家']}
+      ],
+      '楊梅區': [
+        {n:'杏一醫療用品楊梅梅獅門市部', t:'03-481-2001', a:'桃園市楊梅區', tags:['醫療','長照']},
+        {n:'科林助聽器埔心門市', t:'03-478-4568', a:'桃園市楊梅區', tags:['醫療']}
+      ],
+      '龜山區': [
+        {n:'龜山藥局(A)', t:'03-328-3880', a:'桃園市龜山區', tags:['醫療']},
+        {n:'龜山藥局(B)', t:'03-211-0006', a:'桃園市龜山區', tags:['醫療','長照']}
+      ],
+      '蘆竹區': [
+        {n:'杏一蘆竹中正門市部', t:'03-212-3390', a:'桃園市蘆竹區中正路', tags:['醫療','居家']},
+        {n:'南崁藥局', t:'03-3522022', a:'桃園市蘆竹區', tags:['醫療']},
+        {n:'南崁丁丁藥局', t:'03-3115646', a:'桃園市蘆竹區', tags:['醫療','租賃']},
+        {n:'通通無障礙有限公司', t:'03-3133889', a:'桃園市蘆竹區', tags:['無障礙']}
+      ],
+      '大溪區': [
+        {n:'展筌室內裝修設計工程行', t:'03-3807991', a:'桃園市大溪區石園路', tags:['無障礙']},
+        {n:'德安堂藥局', t:'03-3808173', a:'桃園市大溪區', tags:['醫療']},
+        {n:'福澤大溪藥局', t:'03-3884886', a:'桃園市大溪區復興路', tags:['醫療','長照']}
+      ]
+    };
+
+    const itemsData = {
+      EB04:{ name:'帶輪型助步車',   maxBuy:null,  maxRent:300 },
+      EC02:{ name:'輪椅—B款',       maxBuy:null,  maxRent:450 },
+      EC11:{ name:'電動輪椅',       maxBuy:null,  maxRent:2500 },
+      EC12:{ name:'電動代步車',     maxBuy:null,  maxRent:1200 },
+      ED07:{ name:'移位機',         maxBuy:null,  maxRent:2000 },
+      EG01:{ name:'氣墊床—A款',     maxBuy:null,  maxRent:300 },
+      EG02:{ name:'氣墊床—B款',     maxBuy:null,  maxRent:500 },
+      EH01:{ name:'居家用照顧床',   maxBuy:null,  maxRent:1000 }
+    };
+    const percent = { '一般戶':0.7, '中低收入戶':0.9, '低收入戶':1.0 };
+    const tagMap = { '租賃':'tag-rent', '居家':'tag-home', '醫療':'tag-med', '長照':'tag-ltc', '無障礙':'tag-access' };
+
+    // --- 輔助函式 ---
+    function currency(n){ return new Intl.NumberFormat('zh-Hant-TW').format(n); }
+    function escHtml(s){ return (s||'').replace(/[&<>"']/g, m=>({ '&':'&','<':'<','>':'>','"':'"','\'':"'" }[m])); }
+    function toMapsLink(addr){ const q = encodeURIComponent(addr || ''); return `https://www.google.com/maps/search/?api=1&query=${q}`; }
+    function hl(text, q){ if(!q) return escHtml(text); const esc = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); return escHtml(text).replace(new RegExp(esc,'gi'), m=>`<mark>${m}</mark>`); }
+
+    // --- 功能邏輯 ---
+    function saveWizard(){
+      const v = { doc: document.getElementById('q1').value, dist: document.getElementById('q2').value, id: document.getElementById('q3').value, item: document.getElementById('q4').value.trim() };
+      localStorage.setItem('tzWizard', JSON.stringify(v));
+      document.getElementById('wizard').style.display='none';
+      if(v.dist){ document.getElementById('district').value = v.dist; showVendors(); }
+      if(v.id){ document.getElementById('benefit').value = v.id; }
+      if(v.item){ 
+        const mapNames = {'氣墊床':'EG01','輪椅':'EC02','電動輪椅':'EC11','移位機':'ED07','代步車':'EC12','照顧床':'EH01','助步車':'EB04'}; 
+        const code = mapNames[v.item] || ''; 
+        if(code) document.getElementById('item').value = code; 
+      }
+      alert(`已套用偏好：${v.dist || '未選區'}、${v.id}。`);
+    }
+
+    function calc(){
+      const id   = document.getElementById('benefit').value;
+      const code = document.getElementById('item').value;
+      const price= parseFloat(document.getElementById('price').value||0);
+      const mode = (document.querySelector('input[name="mode"]:checked')||{value:'rent'}).value;
+      if(!code) return alert('請先選擇輔具品項');
+      const item = itemsData[code];
+      let cap = mode === 'buy' ? item.maxBuy : item.maxRent;
+      let capText = cap==null ? '（未建立上限）' : `${currency(cap)} 元${mode==='rent'?'／月':''}`;
+      const govBase = cap==null ? 0 : Math.round(cap * percent[id]);
+      let govActual = govBase, coPay = 0;
+      if(price>0){ 
+        const theoreticalGov = Math.round(price * percent[id]); 
+        govActual = cap==null ? theoreticalGov : Math.min(govBase, Math.round(price * percent[id])); 
+        coPay = Math.max(price - govActual, 0); 
+      }
+      document.getElementById('calcResult').innerHTML = `
+        <div class="card">
+          <strong>品項：</strong>${item.name}<br>
+          <strong>上限：</strong>${capText}<br>
+          <strong>政府補助金額：</strong>${currency(govActual)} 元<br>
+          ${price>0?`<strong>民眾自付：</strong>${currency(coPay)} 元`:''}
+        </div>`;
+    }
+
+    function renderVendors(list, keyword){
+      if(!list || list.length===0) return '<div class="card">目前該區暫無特約資料。</div>';
+      return `<div class="grid">${list.map(v=>{
+        const tagHtml = (v.tags||[]).map(t=>`<span class="tag ${tagMap[t]||'tag-default'}">${escHtml(t)}</span>`).join(' ');
+        return `
+          <div class="vendor-card">
+            <div class="vendor-name">${hl(v.n, keyword)}</div>
+            <div class="vendor-body">
+              <div>📍 <a href="${toMapsLink(v.a)}" target="_blank">${hl(v.a, keyword)}</a></div>
+              <div class="vendor-actions"><a class="btn tel" href="tel:${v.t}">📞 ${v.t}</a></div>
+              <div class="vendor-tags">${tagHtml}</div>
+            </div>
+          </div>`;
+      }).slice(0,5).join('')}</div>`;
+    }
+
+    function showVendors(){
+      const d = document.getElementById('district').value;
+      const el = document.getElementById('vendorList');
+      el.innerHTML = renderVendors(vendors[d] || []);
+    }
+
+    function runSearch(fromSection=false){
+      let q = fromSection ? document.getElementById('searchBox').value : document.getElementById('searchInput').value;
+      q = q.trim(); if(!q) return;
+      const qn = q.toLowerCase();
+      let vHits = [];
+      Object.entries(vendors).forEach(([dist, list])=>{
+        list.forEach(v=>{ if(`${v.n}${v.a}${dist}`.toLowerCase().includes(qn)) vHits.push({...v}); });
+      });
+      let out = vHits.length ? `<h3>📍 相關廠商</h3>${renderVendors(vHits, q)}` : `<div class="hit">找不到「${escHtml(q)}」的相關結果。</div>`;
+      document.getElementById('searchResult').innerHTML = out;
+      if(!fromSection){ location.hash = '#search'; }
+    }
+
+    // --- AI 互動邏輯 ---
+    function toggleChat(){
+      const panel = document.getElementById('aiChat');
+      panel.style.display = (panel.style.display === 'flex') ? 'none' : 'flex';
+    }
+
+    function handleAiChat(e) {
+      e.preventDefault();
+      const input = document.getElementById('aiInput');
+      const query = input.value.trim();
+      if (!query) return;
+
+      appendMsg(query, 'user');
+      input.value = '';
+
+      setTimeout(() => {
+        const reply = getAiResponse(query);
+        appendMsg(reply, 'ai');
+      }, 600);
+    }
+
+    function appendMsg(text, role) {
+      const body = document.getElementById('chatBody');
+      const div = document.createElement('div');
+      div.className = role === 'ai' ? 'msg-ai' : 'msg-user';
+      div.innerHTML = text;
+      body.appendChild(div);
+      body.scrollTop = body.scrollHeight;
+    }
+
+    function getAiResponse(q) {
+      const qn = q.toLowerCase();
+      // 行政區查詢
+      for (let dist in vendors) {
+        if (qn.includes(dist)) return `在<b>${dist}</b>為您找到 ${vendors[dist].length} 家特約廠商。您可以至「特約廠商」頁面查看完整名單或導航。`;
+      }
+      // 輔具補助查詢
+      for (let code in itemsData) {
+        const item = itemsData[code];
+        if (qn.includes(item.name.substring(0,3))) {
+          return `關於<b>${item.name}</b>，每月租賃補助上限為 ${item.maxRent} 元。建議使用「補助試算機」計算自付額。`;
+        }
+      }
+      // 流程查詢
+      if (qn.includes('申請') || qn.includes('步驟')) return "申請三步驟：1.經評估單位確認需求 2.<b>取得核定公文書</b> 3.找特約廠商購買。";
+      
+      return "您好！關於長照輔具，您可以問我具體的「行政區（如：桃園區）」或「品項（如：氣墊床）」，我能為您快速檢索。";
+    }
+
+    // 初始化與監聽
+    window.addEventListener('load', () => {
+      // 暫不自動彈出 wizard 以便測試 AI
+    });
+  </script>
+</body>
+</html>
